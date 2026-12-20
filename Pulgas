@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulga'$</title>
+  <style>
+    :root {
+      --bg: #f5f6fa;
+      --card: #fff;
+      --text: #20212a;
+      --muted: #777b89;
+      --accent: #7357ff;
+      --border: #e8e9ef;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 16px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px max(calc((100% - 1050px) / 2), 18px);
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .logo {
+      color: var(--accent);
+      font-size: 25px;
+      font-weight: 850;
+      letter-spacing: -1px;
+    }
+
+    .profile-name { color: var(--muted); }
+
+    main {
+      width: min(100% - 28px, 650px);
+      margin: 24px auto;
+    }
+
+    .card {
+      margin-bottom: 18px;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 5px 20px #17182a08;
+    }
+
+    h2 { margin: 0 0 14px; font-size: 18px; }
+
+    .stories {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      padding: 4px 0 8px;
+    }
+
+    .story {
+      flex: 0 0 78px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .avatar {
+      display: grid;
+      place-items: center;
+      width: 62px;
+      height: 62px;
+      margin: 0 auto 6px;
+      border: 3px solid var(--accent);
+      border-radius: 50%;
+      background: #eeeaff;
+      font-size: 23px;
+      font-weight: 750;
+    }
+
+    .story small {
+      display: block;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    textarea, input[type="text"] {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font: inherit;
+      outline-color: var(--accent);
+    }
+
+    textarea { min-height: 82px; resize: vertical; }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    input[type="file"] { max-width: 100%; }
+
+    button, .button {
+      padding: 10px 14px;
+      border: 0;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover { filter: brightness(.95); }
+
+    button.secondary {
+      background: #f0efff;
+      color: var(--accent);
+    }
+
+    button.like {
+      padding: 8px 11px;
+      background: #f4f2ff;
+      color: var(--accent);
+    }
+
+    .friend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .friend {
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: #f1f0ff;
+      color: #5741c5;
+      font-size: 14px;
+    }
+
+    .post-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .post-head .avatar {
+      flex: 0 0 42px;
+      width: 42px;
+      height: 42px;
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .post-head small { color: var(--muted); }
+
+    .post-media {
+      display: block;
+      width: 100%;
+      max-height: 560px;
+      margin: 12px 0;
+      border-radius: 12px;
+      background: #111;
+      object-fit: contain;
+    }
+
+    .post-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 18px 8px;
+    }
+
+    dialog {
+      width: min(92vw, 600px);
+      padding: 18px;
+      border: 0;
+      border-radius: 16px;
+      box-shadow: 0 10px 60px #0005;
+    }
+
+    dialog::backdrop { background: #151525aa; }
+
+    dialog img, dialog video {
+      display: block;
+      width: 100%;
+      max-height: 65vh;
+      margin: 12px 0;
+      background: #111;
+      object-fit: contain;
+    }
+
+    @media (max-width: 520px) {
+      header { padding: 12px 16px; }
+      main { margin-top: 14px; }
+      .card { padding: 14px; }
+      .profile-name { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">Pulga'$</div>
+    <div class="profile-name">Olá, <strong>Pulga'$</strong></div>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>Stories</h2>
+      <div id="stories" class="stories"></div>
+      <div class="controls">
+        <input id="storyFile" type="file" accept="image/*,video/*">
+        <button id="addStory">Publicar story</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Compartilhe uma publicação</h2>
+      <form id="postForm">
+        <textarea id="postText" placeholder="O que está acontecendo?"></textarea>
+        <div class="controls">
+          <input id="postFile" type="file" accept="image/*,video/*">
+          <button type="submit">Publicar</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Amigos</h2>
+      <div id="friends" class="friend-list"></div>
+      <div class="controls">
+        <input id="friendName" type="text" placeholder="Nome do amigo">
+        <button id="addFriend">Adicionar amigo</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Feed</h2>
+      <div id="feed"></div>
+    </section>
+  </main>
+
+  <dialog id="storyDialog">
+    <div id="storyContent"></div>
+    <button id="closeStory" class="secondary">Fechar</button>
+  </dialog>
+
+  <script>
+    const DB_NAME = "pulgadollar-social";
+    const STORE_NAME = "content";
+    const USER = "Pulga'$";
+
+    const storiesEl = document.querySelector("#stories");
+    const feedEl = document.querySelector("#feed");
+    const friendsEl = document.querySelector("#friends");
+    const dialog = document.querySelector("#storyDialog");
+    const storyContent = document.querySelector("#storyContent");
+
+    function openDatabase() {
+      return new Promise((resolve, reject) => {
+        const request = indexedDB.open(DB_NAME, 1);
+
+        request.onupgradeneeded = () => {
+          request.result.createObjectStore(STORE_NAME, { keyPath: "id" });
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function saveItem(item) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getItems() {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const request = db.transaction(STORE_NAME).objectStore(STORE_NAME).getAll();
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+    }
+
+    async function deleteItem(id) {
+      const db = await openDatabase();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(id);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    function makeId() {
+      return crypto.randomUUID
+        ? crypto.randomUUID()
+        : Date.now() + "-" + Math.random().toString(16).slice(2);
+    }
+
+    function formatDate(value) {
+      return new Date(value).toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short"
+      });
+    }
+
+    function addMedia(container, blob) {
+      if (!blob) return;
+
+      const url = URL.createObjectURL(blob);
+      const media = document.createElement(
+        blob.type.startsWith("video/") ? "video" : "img"
+      );
+
+      media.src = url;
+      media.className = "post-media";
+
+      if (media.tagName === "VIDEO") {
+        media.controls = true;
+        media.playsInline = true;
+      } else {
+        media.alt = "Mídia da publicação";
+      }
+
+      container.appendChild(media);
+    }
+
+    async function render() {
+      const items = await getItems();
+      const now = Date.now();
+
+      // Stories duram 24 horas.
+      const activeStories = items.filter(item =>
+        item.type === "story" && now - item.createdAt < 24 * 60 * 60 * 1000
+      );
+
+      storiesEl.replaceChildren();
+
+      const addStoryTile = document.createElement("div");
+      addStoryTile.className = "story";
+      addStoryTile.innerHTML = '<div class="avatar">+</div><small>Seu story</small>';
+      storiesEl.appendChild(addStoryTile);
+
+      activeStories.sort((a, b) => b.createdAt - a.createdAt).forEach(story => {
+        const button = document.createElement("button");
+        button.className = "story";
+
+        const avatar = document.createElement("span");
+        avatar.className = "avatar";
+        avatar.textContent = "P";
+
+        const label = document.createElement("small");
+        label.textContent = USER;
+
+        button.append(avatar, label);
+        button.addEventListener("click", () => showStory(story));
+        storiesEl.appendChild(button);
+      });
+
+      const posts = items
+        .filter(item => item.type === "post")
+        .sort((a, b) => b.createdAt - a.createdAt);
+
+      feedEl.replaceChildren();
+
+      if (posts.length === 0) {
+        const empty = document.createElement("div");
+        empty.className = "card empty";
+        empty.textContent = "Ainda não há publicações. Faça a primeira!";
+        feedEl.appendChild(empty);
+      }
+
+      posts.forEach(post => {
+        const card = document.createElement("article");
+        card.className = "card";
+
+        const head = document.createElement("div");
+        head.className = "post-head";
+        head.innerHTML = '<span class="avatar">P</span>';
+
+        const who = document.createElement("div");
+        const name = document.createElement("strong");
+        name.textContent = USER;
+        const date = document.createElement("small");
+        date.textContent = formatDate(post.createdAt);
+        who.append(name, document.createElement("br"), date);
+        head.appendChild(who);
+        card.appendChild(head);
+
+        if (post.text) {
+          const caption = document.createElement("p");
+          caption.textContent = post.text;
+          card.appendChild(caption);
+        }
+
+        addMedia(card, post.media);
+
+        const actions = document.createElement("div");
+        actions.className = "post-actions";
+
+        const like = document.createElement("button");
+        like.className = "like";
+        like.textContent = "❤️ Curtir (" + (post.likes || 0) + ")";
+        like.addEventListener("click", async () => {
+          post.likes = (post.likes || 0) + 1;
+          await saveItem(post);
+          render();
+        });
+
+        const remove = document.createElement("button");
+        remove.className = "secondary";
+        remove.textContent = "Excluir";
+        remove.addEventListener("click", async () => {
+          await deleteItem(post.id);
+          render();
+        });
+
+        actions.append(like, remove);
+        card.appendChild(actions);
+        feedEl.appendChild(card);
+      });
+
+      renderFriends();
+    }
+
+    function showStory(story) {
+      storyContent.replaceChildren();
+
+      const title = document.createElement("strong");
+      title.textContent = USER + " · " + formatDate(story.createdAt);
+      storyContent.appendChild(title);
+
+      if (story.text) {
+        const text = document.createElement("p");
+        text.textContent = story.text;
+        storyContent.appendChild(text);
+      }
+
+      addMedia(storyContent, story.media);
+      dialog.showModal();
+    }
+
+    function renderFriends() {
+      const friends = JSON.parse(localStorage.getItem("pulgaFriends") || "[]");
+      friendsEl.replaceChildren();
+
+      if (friends.length === 0) {
+        const note = document.createElement("span");
+        note.className = "empty";
+        note.textContent = "Seus amigos adicionados aparecerão aqui.";
+        friendsEl.appendChild(note);
+        return;
+      }
+
+      friends.forEach(friend => {
+        const tag = document.createElement("span");
+        tag.className = "friend";
+        tag.textContent = "👤 " + friend;
+        friendsEl.appendChild(tag);
+      });
+    }
+
+    document.querySelector("#postForm").addEventListener("submit", async event => {
+      event.preventDefault();
+
+      const text = document.querySelector("#postText").value.trim();
+      const file = document.querySelector("#postFile").files[0];
+
+      if (!text && !file) {
+        alert("Escreva algo ou escolha uma foto/vídeo.");
+        return;
+      }
+
+      await saveItem({
+        id: makeId(),
+        type: "post",
+        text,
+        media: file || null,
+        likes: 0,
+        createdAt: Date.now()
+      });
+
+      event.target.reset();
+      render();
+    });
+
+    document.querySelector("#addStory").addEventListener("click", async () => {
+      const file = document.querySelector("#storyFile").files[0];
+
+      if (!file) {
+        alert("Escolha uma foto ou vídeo para o story.");
+        return;
+      }
+
+      await saveItem({
+        id: makeId(),
+        type: "story",
+        text: "",
+        media: file,
+        createdAt: Date.now()
+      });
+
+      document.querySelector("#storyFile").value = "";
+      render();
+    });
+
+    document.querySelector("#addFriend").addEventListener("click", () => {
+      const input = document.querySelector("#friendName");
+      const name = input.value.trim();
+
+      if (!name) {
+        alert("Digite o nome do amigo.");
+        return;
+      }
+
+      const friends = JSON.parse(localStorage.getItem("pulgaFriends") || "[]");
+
+      if (friends.some(friend => friend.toLowerCase() === name.toLowerCase())) {
+        alert("Esse amigo já está na lista.");
+        return;
+      }
+
+      friends.push(name);
+      localStorage.setItem("pulgaFriends", JSON.stringify(friends));
+      input.value = "";
+      renderFriends();
+    });
+
+    document.querySelector("#closeStory").addEventListener("click", () => {
+      dialog.close();
+    });
+
+    render().catch(error => {
+      console.error(error);
+      alert("Não foi possível carregar o app. Tente abrir no navegador mais recente.");
+    });
+  </script>
+</body>
+</html>
